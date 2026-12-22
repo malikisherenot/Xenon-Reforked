@@ -9,7 +9,6 @@ using namespace geode::prelude;
 
 #ifdef GEODE_IS_MOBILE
 
-// Floating "X" button: tap = open/close Xenon, drag = move it (position is saved)
 class XenonFloatingButton : public CCLayer
 {
     static constexpr float SIZE = 36.f;
@@ -34,7 +33,6 @@ class XenonFloatingButton : public CCLayer
         m_button->setContentSize({ SIZE, SIZE });
         m_button->setAnchorPoint({ 0.5f, 0.5f });
 
-        // this was not fun
         auto border = CCScale9Sprite::create("square02b_001.png", { 0, 0, 80, 80 });
         border->setContentSize({ SIZE + 3.f, SIZE + 3.f });
         border->setColor({ 128, 128, 230 });
@@ -89,7 +87,7 @@ class XenonFloatingButton : public CCLayer
         m_grabOffset = m_button->getPosition() - p;
         m_dragging = false;
         this->setPressed(true);
-        return true; // swallow so the game doesn't get this touch
+        return true;
     }
 
     void ccTouchMoved(CCTouch* touch, CCEvent*) override
@@ -128,7 +126,6 @@ public:
     }
 };
 
-// frame stepper controls!!
 class XenonStepperPanel : public CCLayer
 {
     static constexpr float H = 28.f;
@@ -141,7 +138,7 @@ class XenonStepperPanel : public CCLayer
     CCNode* m_stepNode = nullptr;
     CCScale9Sprite* m_stepBody = nullptr;
     CCLabelBMFont* m_toggleLabel = nullptr;
-    int m_pressed = 0; // 0 none, 1 toggle, 2 step
+    int m_pressed = 0;
     float m_held = 0.f;
     int m_lastState = -1;
 
@@ -238,7 +235,7 @@ class XenonStepperPanel : public CCLayer
         if (m_pressed == 2 && frameStepper)
         {
             m_held += dt;
-            if (m_held > 0.35f) { shouldStep = true; } // hold = keep stepping
+            if (m_held > 0.35f) { shouldStep = true; }
         }
     }
 
@@ -283,7 +280,6 @@ public:
     }
 };
 
-// keep one button alive and move it into whatever scene is about to run
 static XenonFloatingButton* g_button = nullptr;
 static XenonStepperPanel* g_panel = nullptr;
 

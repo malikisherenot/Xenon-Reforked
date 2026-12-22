@@ -14,7 +14,6 @@ float rotationDelta = 0.f;
 CCPoint p1Pos;
 CCPoint p2Pos;
 
-// only split if the click wouldn't just get buffered
 bool canAct(PlayerObject* p) 
 {
     return p->m_isOnGround || p->m_touchingRings->count() || p->m_isDashing || p->m_isDart || p->m_isBird || p->m_isShip || p->m_isSwing;
@@ -42,7 +41,6 @@ class $modify(PlayerObject)
 
         if (this != pl->m_player1) 
         {
-            // P2 gets updated inside P1's call when this step is split
             if (!(this == pl->m_player2 && !stepInputs.empty())) { PlayerObject::update(dt); }
             return;
         }
@@ -82,7 +80,6 @@ class $modify(PlayerObject)
         midStep = false;
     }
 
-    // vanilla calls this after update(); finish the rotation and restore m_lastPosition
     void updateRotation(float t) 
     {
         auto pl = PlayLayer::get();
@@ -99,5 +96,3 @@ class $modify(PlayerObject)
         else { PlayerObject::updateRotation(t); }
     }
 };
-
-// Borrowed from CBF code

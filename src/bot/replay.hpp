@@ -20,7 +20,7 @@ inline std::vector<input> macro;
 inline std::vector<cbfInput> cbfMacro;
 
 inline int tps = 240;
-inline int replayStatus = 2; // 0 -> record 1 -> replay 2 -> disable
+inline int replayStatus = 2;
 
 inline bool blockInputs = true;
 

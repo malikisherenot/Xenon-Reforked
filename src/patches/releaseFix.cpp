@@ -25,8 +25,6 @@ void disablePatches()
 }
 
 #ifdef GEODE_IS_ANDROID
-// Android: no byte patches. Same effect through function hooks:
-// releaseAllButtons is skipped while inside the 4 functions the Windows patches NOP'd.
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>

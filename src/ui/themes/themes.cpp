@@ -89,7 +89,6 @@ namespace themes
 			bool selected = (i == currentThemeIndex());
 			if (ImGui::Selectable(list[i].name.c_str(), selected))
 			{
-				// always re-apply, even picking the currently active theme
 				applyTheme(i);
 			}
 			if (selected)
@@ -104,7 +103,6 @@ namespace themes
 		return true;
 	}
 
-	// builtin default imgui theme
 	REGISTER_THEME("Default")
 	{
 		ImGui::StyleColorsDark();

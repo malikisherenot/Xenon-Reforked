@@ -9,7 +9,6 @@
 
 namespace gui
 {
-    // size for mobile 
     inline float getUiScale()
     {
 #ifdef GEODE_IS_MOBILE
@@ -22,7 +21,6 @@ namespace gui
 #endif
     }
 
-    // drag-to-scroll for the current window (call right before EndChild/End)
     inline void touchScroll(bool hasTitleBar = false)
     {
 #ifdef GEODE_IS_MOBILE
@@ -35,7 +33,6 @@ namespace gui
 #endif
     }
 
-    // no soft keyboard guarantee on mobile -> auto name when empty
     inline void ensureReplayName(char* name, int size)
     {
 #ifdef GEODE_IS_MOBILE

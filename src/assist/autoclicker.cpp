@@ -51,7 +51,6 @@ class $modify(AutoClickerGJBaseGameLayer, GJBaseGameLayer)
             }
             counterP2++;
         }
-        // call processCommands after so it doesn't wait an extra frame
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
     }
 };

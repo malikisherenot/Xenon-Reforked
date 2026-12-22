@@ -27,8 +27,8 @@ class $modify(FSGJBaseGameLayer, GJBaseGameLayer)
     {
         if (replayStatus != 2)
         {
-            if (!frameStepper) { GJBaseGameLayer::update(dt); } // update normally
-            else if (frameStepper && shouldStep) { shouldStep = false; GJBaseGameLayer::update( 1.0f / float(tps) ); m_extraDelta = 0.f; } // step the proper amount (1.0 / tps -> deltatime)
+            if (!frameStepper) { GJBaseGameLayer::update(dt); }
+            else if (frameStepper && shouldStep) { shouldStep = false; GJBaseGameLayer::update( 1.0f / float(tps) ); m_extraDelta = 0.f; }
         }
         else { GJBaseGameLayer::update(dt); }
     }

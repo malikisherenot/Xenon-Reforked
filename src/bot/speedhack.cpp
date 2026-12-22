@@ -10,7 +10,7 @@ class $modify(SpeedhackCCScheduler, cocos2d::CCScheduler)
 {
     void update(float dt)
     {
-        if (replayStatus != 2) { dt *= speedhack; } // speedhack game
+        if (replayStatus != 2) { dt *= speedhack; }
         CCScheduler::update(dt);
     }
 };
@@ -23,7 +23,7 @@ class $modify(SpeedhackAudioFMODAudioEngine, FMODAudioEngine)
         if (speedhackAudio && replayStatus != 2)
         {
             FMOD::ChannelGroup* group;
-            if (m_system->getMasterChannelGroup(&group) == FMOD_OK) { group->setPitch(speedhack); } // speedhack audio
+            if (m_system->getMasterChannelGroup(&group) == FMOD_OK) { group->setPitch(speedhack); }
         }
     }
 };

@@ -4,11 +4,6 @@ REGISTER_THEME("Glass")
 {
 	auto& gui = ImGui::GetStyle();
 
-	/*
-		for other people making their themes preferably you
-		should keep these 4 like here but if you want
-		you can do whatever
-	*/
 
 	gui.SeparatorTextAlign = { 0.5f, 0.5f };
 	gui.WindowTitleAlign = { 0.5f, 0.5f };

@@ -7,7 +7,7 @@ using namespace geode::prelude;
 struct label
 {
     std::string text;
-    int position; // 0->TL 1->TR 2->BL 3->BR
+    int position;
     float opacity;
     int size;
     bool enabled;

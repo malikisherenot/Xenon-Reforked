@@ -22,7 +22,7 @@ namespace gui
 		auto& io = ImGui::GetIO();
 #ifdef GEODE_IS_MOBILE
 		io.MouseDrawCursor = false;
-		io.ConfigDragClickToInputText = true; // tap a drag box to type a value
+		io.ConfigDragClickToInputText = true;
 #else
 		io.MouseDrawCursor = true;
 #endif
@@ -50,7 +50,7 @@ namespace gui
 			layout::draw();
 		});
 
-		ImGuiCocos::get().toggle(); // hide menu on startup
+		ImGuiCocos::get().toggle();
 	}
 
 	void toggleGui() { ImGuiCocos::get().toggle(); }

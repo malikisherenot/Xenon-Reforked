@@ -13,7 +13,7 @@ void drawPlayerHitbox(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, PlayerObje
 {
     auto borderWidth = hitboxWidth / pl->m_gameState.m_cameraZoom;
 
-    if (showPlayerRot) // draw this first so normal hitbox is over rotated
+    if (showPlayerRot)
     {
         auto rectRot = player->getOrientedBox();
         node->drawPolygon(rectRot->m_corners.data(), 4, {0.0f, 0.0f, 0.0f, 0.0f}, borderWidth, {hazardRotCol[0], hazardRotCol[1], hazardRotCol[2], hazardRotCol[3]}, cocos2d::BorderAlignment::Inside);
@@ -40,7 +40,7 @@ void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, st
 {
     auto borderWidth = hitboxWidth / pl->m_gameState.m_cameraZoom;
 
-    if (showPlayerRot) // draw this first so normal hitbox is over rotated
+    if (showPlayerRot)
     {
         node->drawPolygon(corners.data(), 4, {0.0f, 0.0f, 0.0f, 0.0f}, borderWidth, {hazardRotCol[0], hazardRotCol[1], hazardRotCol[2], hazardRotCol[3]}, cocos2d::BorderAlignment::Inside);
     }
@@ -284,5 +284,3 @@ class $modify(HitboxPlayLayer, PlayLayer)
     }
 
 };
-
-// parts of the code are borrowed from silicate

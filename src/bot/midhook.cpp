@@ -14,5 +14,4 @@ namespace util
 
 }
 
-// all this borrowed from silicate sob
 #endif
