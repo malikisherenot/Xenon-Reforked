@@ -1,6 +1,8 @@
-# Xenon
+# Xenon "Reforked"
 
-Xenon is a lightweight, yet advanced bot for Geometry Dash. 
+Xenon reforked is a forked version that is more regularly updated and maintained of Xenon.
+
+> Credits to Baleszka for the original project.
 
 ## Features
 
