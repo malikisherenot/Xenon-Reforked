@@ -25,6 +25,7 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 CPMAddPackage("gh:matcool/gd-imgui-cocos#b93f08ccef778a53ebba09b20c347f6a63980119")
 target_link_libraries(${PROJECT_NAME} imgui-cocos)
+include(cmake/patchImGui.cmake)
 
 if (WIN32)
 CPMAddPackage("gh:cursey/safetyhook#2f28386")
