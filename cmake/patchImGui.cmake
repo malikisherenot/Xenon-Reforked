@@ -15,11 +15,14 @@ endfunction()
 get_target_property(IMGUI_COCOS_DIR imgui-cocos SOURCE_DIR)
 
 patch_source("${IMGUI_COCOS_DIR}/src/hooks.cpp"
+    "#include <imgui_internal.h>\n#include <imgui-cocos.hpp>"
+    "#include <imgui-cocos.hpp>"
+    "#include <imgui_internal.h>\n#include <imgui-cocos.hpp>")
+
+patch_source("${IMGUI_COCOS_DIR}/src/hooks.cpp"
     "isOverImGuiWindow"
     "class $modify(ImGuiCocosCCTouchDispatcher, CCTouchDispatcher) {"
 [==[#ifdef GEODE_IS_MOBILE
-#include <imgui_internal.h>
-
 static bool isOverImGuiWindow(const ImVec2& pos) {
 	for (ImGuiWindow* window : ImGui::GetCurrentContext()->Windows) {
 		if (window->WasActive && !window->Hidden && !(window->Flags & ImGuiWindowFlags_NoMouseInputs) && window->OuterRectClipped.Contains(pos))
