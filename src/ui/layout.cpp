@@ -418,7 +418,7 @@ namespace layout
                 ImGui::Separator();
 
 #ifdef GEODE_IS_MOBILE
-                ImGui::TextWrapped("Xenon folder:\n%s", geode::utils::string::pathToString(Mod::get()->getPersistentDir().toStdPath().unwrap()).c_str());
+                ImGui::TextWrapped("Xenon folder:\n%s", Mod::get()->getPersistentDir().toStdPath().unwrap().string().c_str());
 #else
                 if (ImGui::Button("Open Xenon folder")) { geode::utils::file::openFolder(Mod::get()->getPersistentDir()); }
 #endif
