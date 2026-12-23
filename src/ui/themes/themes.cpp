@@ -20,7 +20,7 @@ namespace themes
 
 	std::size_t& currentThemeIndex()
 	{
-		static std::size_t idx = Mod::get()->getSavedValue<std::size_t>("xenon-theme", 0);
+		static std::size_t idx = Mod::get()->getSavedValue<std::size_t>("xenon-theme", 2);
 		return idx;
 	}
 
@@ -30,6 +30,9 @@ namespace themes
 		if (index < list.size())
 		{
 			log::info("Applying theme {}", index);
+			ImGuiStyle base;
+			ImGui::StyleColorsDark(&base);
+			ImGui::GetStyle() = base;
 #ifdef GEODE_IS_MOBILE
 			ImGui::GetStyle() = ImGuiStyle();
 #endif
@@ -65,11 +68,11 @@ namespace themes
 		}
 		applied = true;
 
-		int saved = Mod::get()->getSavedValue<int>("xenon-theme", 0);
+		int saved = Mod::get()->getSavedValue<int>("xenon-theme", 2);
 		log::info("loading theme: {} (count: {})", saved, getThemeCount());
 		if (saved < 0 || static_cast<std::size_t>(saved) >= getThemeCount())
 		{
-			saved = 0;
+			saved = 2;
 		}
 		applyTheme(static_cast<std::size_t>(saved));
 	}
@@ -103,7 +106,21 @@ namespace themes
 		return true;
 	}
 
-	REGISTER_THEME("Default")
+	ImVec4 hexColor(unsigned int value, float alpha)
+	{
+		return ImVec4(
+			static_cast<float>((value >> 16) & 0xFF) / 255.0f,
+			static_cast<float>((value >> 8) & 0xFF) / 255.0f,
+			static_cast<float>(value & 0xFF) / 255.0f,
+			alpha);
+	}
+
+	ImVec4 withAlpha(const ImVec4& color, float alpha)
+	{
+		return ImVec4(color.x, color.y, color.z, alpha);
+	}
+
+	REGISTER_THEME("ImGui")
 	{
 		ImGui::StyleColorsDark();
 

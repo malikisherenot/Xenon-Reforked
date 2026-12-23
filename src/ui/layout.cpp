@@ -102,12 +102,12 @@ namespace layout
 
                 ImGui::Separator();
 
-#ifdef GEODE_IS_ANDROID
+#ifndef GEODE_IS_WINDOWS
                 tps = 240;
                 ImGui::BeginDisabled();
                 ImGui::DragInt("TPS", &tps, 1.0f, 1, 1000000); ImGui::SameLine();
                 ImGui::EndDisabled();
-                gui::HelpMarker("TPS bypass is not available on Android yet.\nTPS is locked to 240.");
+                gui::HelpMarker("TPS bypass is only available on Windows.\nTPS is locked to 240.");
 #else
                 ImGui::DragInt("TPS", &tps, 1.0f, 1, 1000000); ImGui::SameLine();
                 gui::HelpMarker("Bypasses the 240 tickrate limit.");
@@ -418,7 +418,7 @@ namespace layout
                 ImGui::Separator();
 
 #ifdef GEODE_IS_MOBILE
-                ImGui::TextWrapped("Xenon folder:\n%s", geode::utils::string::pathToString(Mod::get()->getPersistentDir()).c_str());
+                ImGui::TextWrapped("Xenon folder:\n%s", geode::utils::string::pathToString(Mod::get()->getPersistentDir().toStdPath().unwrap()).c_str());
 #else
                 if (ImGui::Button("Open Xenon folder")) { geode::utils::file::openFolder(Mod::get()->getPersistentDir()); }
 #endif

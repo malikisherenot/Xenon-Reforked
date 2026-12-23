@@ -24,7 +24,7 @@ void disablePatches()
     patchesEnabled = false;
 }
 
-#ifdef GEODE_IS_ANDROID
+#ifndef GEODE_IS_WINDOWS
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>

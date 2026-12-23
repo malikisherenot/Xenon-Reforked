@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Geode/Geode.hpp>
+
 #include <vector>
 
 using namespace geode::prelude;
@@ -21,7 +23,7 @@ inline bool showPlayerInner = true;
 inline bool showPlayerCircle = true;
 
 void drawPlayerHitbox(cocos2d::CCDrawNode* node, GJBaseGameLayer* gl, PlayerObject* player);
-void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, std::array<cocos2d::CCPoint, 4> corners, cocos2d::CCRect rect, float radius, cocos2d::CCPoint pos);
+void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, std::array<cocos2d::CCPoint, 4> corners, cocos2d::CCRect rect, float radius, cocos2d::CCPoint pos, bool mini);
 void syncToObjectLayer(CCDrawNode* node, GJBaseGameLayer* pl);
 
 struct playerHitbox
@@ -31,6 +33,7 @@ struct playerHitbox
     float radius;
     cocos2d::CCPoint pos;
     bool player1;
+    bool mini;
 };
 
 inline std::vector<playerHitbox> hitboxTrailArr;

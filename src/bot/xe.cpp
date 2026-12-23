@@ -11,6 +11,7 @@ void saveMacro(std::filesystem::path path, char name[512], int tps, bool cbf, st
 {
     std::filesystem::path macroPath = path / (std::string(name) + ".xe");
     std::ofstream macroFile(macroPath, std::ios::out | std::ios::trunc);
+    macroFile << std::setprecision(std::numeric_limits<double>::max_digits10);
     if (macroFile.is_open())
     {
         macroFile << tps;
@@ -34,7 +35,6 @@ void saveMacro(std::filesystem::path path, char name[512], int tps, bool cbf, st
         {
             for (int i = 0; i < cbfMacro.size(); i++)
             {
-                
                 macroFile << cbfMacro[i].preciseFrame;
                 macroFile << " ";
                 macroFile << cbfMacro[i].isHolding;
@@ -82,4 +82,10 @@ void loadMacro(std::filesystem::path path, char name[512])
         }
     }
     replayStatus = 1;
+}
+
+$execute
+{
+    auto dir = getReplaysDir();
+    if (!std::filesystem::exists(dir)) { std::filesystem::create_directories(dir); }
 }

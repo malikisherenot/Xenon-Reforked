@@ -1,4 +1,6 @@
-#ifndef GEODE_IS_ANDROID
+#include <Geode/Geode.hpp>
+
+#ifdef GEODE_IS_WINDOWS
 #include "midhook.hpp"
 
 #include <Geode/Geode.hpp>
@@ -13,5 +15,4 @@ namespace util
     }
 
 }
-
 #endif

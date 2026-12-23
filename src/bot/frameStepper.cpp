@@ -1,13 +1,13 @@
 #include "frameStepper.hpp"
-#include "replay.hpp"
+#include "tpsBypass.hpp"
 
 #include <Geode/modify/CCKeyboardDispatcher.hpp>
-#include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/CCScheduler.hpp>
 
 using namespace geode::prelude;
 
-#ifdef GEODE_IS_DESKTOP
-$on_game(Loaded) {
+$on_game(Loaded) 
+{
     listenForKeybindSettingPresses("framestepper-toggle", [](Keybind const& keybind, bool down, bool repeat, double timestamp) 
     {
         if (down && !repeat && replayStatus != 2) { frameStepper = !frameStepper; }
@@ -19,17 +19,12 @@ $on_game(Loaded) {
         else if (down && repeat && frameStepper) { shouldStep = true; }
     });
 }
-#endif
 
-class $modify(FSGJBaseGameLayer, GJBaseGameLayer)
+class $modify(FSCCScheduler, CCScheduler)
 {
     void update(float dt)
     {
-        if (replayStatus != 2)
-        {
-            if (!frameStepper) { GJBaseGameLayer::update(dt); }
-            else if (frameStepper && shouldStep) { shouldStep = false; GJBaseGameLayer::update( 1.0f / float(tps) ); m_extraDelta = 0.f; }
-        }
-        else { GJBaseGameLayer::update(dt); }
+        if (!frameStepper || isPaused() || !PlayLayer::get() || replayStatus == 2) { return CCScheduler::update(dt); }
+        else if (frameStepper && shouldStep) { shouldStep = false; CCScheduler::update( 1.0f / tps ); }
     }
 };

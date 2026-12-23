@@ -9,6 +9,8 @@
 
 using namespace geode::prelude;
 
+bool playtesting = false;
+
 void drawPlayerHitbox(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, PlayerObject* player)
 {
     auto borderWidth = hitboxWidth / pl->m_gameState.m_cameraZoom;
@@ -31,12 +33,12 @@ void drawPlayerHitbox(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, PlayerObje
     if (showPlayerCircle) 
     {
         float radius = player->getObjectRect().size.width / 2.0;
-        u_int segments = (u_int)(std::max(radius, 8.0f) * 2.0f * sqrt(pl->m_gameState.m_cameraZoom));
+        unsigned int segments = (u_int)(std::max(radius, 8.0f) * 2.0f * sqrt(pl->m_gameState.m_cameraZoom));
         node->drawCircle(player->getPosition(), radius, {0.0f, 0.0f, 0.0f, 0.0f}, hitboxWidth, {hazardCol[0], hazardCol[1], hazardCol[2], hazardCol[3]}, segments);
     }
 }
 
-void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, std::array<cocos2d::CCPoint, 4> corners, cocos2d::CCRect rect, float radius, cocos2d::CCPoint pos)
+void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, std::array<cocos2d::CCPoint, 4> corners, cocos2d::CCRect rect, float radius, cocos2d::CCPoint pos, bool mini)
 {
     auto borderWidth = hitboxWidth / pl->m_gameState.m_cameraZoom;
 
@@ -50,8 +52,8 @@ void drawPlayerHitboxOtherOne(cocos2d::CCDrawNode* node, GJBaseGameLayer* pl, st
     }
     if (showPlayerInner) 
     {
-        float w = rect.size.width * 0.3f;
-        float h = rect.size.height * 0.3f;
+        float w = rect.size.width * (mini ? 0.5f : 0.3f);
+        float h = rect.size.height * (mini ? 0.5f : 0.3f);
         auto inner = cocos2d::CCRect(rect.getMidX() - w / 2.0f, rect.getMidY() - h / 2.0f, w, h);
         node->drawRect(inner, {0.0f, 0.0f, 0.0f, 0.0f}, borderWidth, {solidCol[0], solidCol[1], solidCol[2], solidCol[3]}, cocos2d::BorderAlignment::Inside);
     }
@@ -199,18 +201,18 @@ void syncToObjectLayer(CCDrawNode* node, GJBaseGameLayer* pl)
     node->setAdditionalTransform(cocos2d::CCAffineTransformConcat(layerToWorld, worldToParent));
 }
 
-class $modify(HitboxStepLayer, GJBaseGameLayer)
+class $modify(HitboxGJBaseGameLayer, GJBaseGameLayer)
 {
     void processCommands(float dt, bool isHalfTick, bool isLastTick)
     {
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
 
-        if (!showHitboxes || !hitboxTrail || m_isEditor || !m_player1) { return; }
+        if (!showHitboxes || !hitboxTrail || !m_player1) { return; }
 
-        hitboxTrailArr.push_back({m_player1->getOrientedBox()->m_corners, m_player1->getObjectRect(), m_player1->getObjectRect().size.width / 2.0f, m_player1->getPosition(), true});
+        hitboxTrailArr.push_back({m_player1->getOrientedBox()->m_corners, m_player1->getObjectRect(), m_player1->getObjectRect().size.width / 2.0f, m_player1->getPosition(), true, m_player1->m_vehicleSize != 1.0f});
         if (m_gameState.m_isDualMode && m_player2)
         {
-            hitboxTrailArr.push_back({m_player2->getOrientedBox()->m_corners, m_player2->getObjectRect(), m_player2->getObjectRect().size.width / 2.0f, m_player2->getPosition(), false});
+            hitboxTrailArr.push_back({m_player2->getOrientedBox()->m_corners, m_player2->getObjectRect(), m_player2->getObjectRect().size.width / 2.0f, m_player2->getPosition(), false, m_player2->m_vehicleSize != 1.0f});
         }
 
         size_t maxSize = trailLength * (m_gameState.m_isDualMode ? 2 : 1);
@@ -221,21 +223,21 @@ class $modify(HitboxStepLayer, GJBaseGameLayer)
     }
 };
 
-class $modify(HitboxPlayLayer, PlayLayer) 
+class $modify(HitboxPlayLayer, PlayLayer)
 {
-    struct Fields 
+    struct Fields
     {
-        CCDrawNode* drawNode = nullptr; 
+        CCDrawNode* drawNode = nullptr;
         CCDrawNode* playerDrawNode = nullptr;
     };
 
     void postUpdate(float dt) 
     {
         PlayLayer::postUpdate(dt);
-
-        if (!showHitboxes || replayStatus == 2) 
+        if ((!showHitboxes || replayStatus == 2) && (m_fields->drawNode || m_fields->playerDrawNode)) 
         {
-            if (m_fields->drawNode) { m_fields->drawNode->clear(); m_fields->playerDrawNode->clear(); }
+            m_fields->drawNode->clear();
+            m_fields->playerDrawNode->clear();
             return;
         }
 
@@ -251,36 +253,97 @@ class $modify(HitboxPlayLayer, PlayLayer)
             addChild(m_fields->playerDrawNode, m_objectLayer->getZOrder() + 1);
         }
 
-        auto node = m_fields->drawNode;
-        auto playerNode = m_fields->playerDrawNode;
-        syncToObjectLayer(node, this);
-        syncToObjectLayer(playerNode, this);
-        node->clear();
+        m_fields->drawNode->clear();
+        m_fields->playerDrawNode->clear();
 
-        iterateObjects(this, [&](GameObject* object) { drawLevelHitboxes(node, this, object); });
+        syncToObjectLayer(m_fields->drawNode, this);
+        syncToObjectLayer(m_fields->playerDrawNode, this);
 
-        if (hitboxTrail && showHitboxes)
+        iterateObjects(this, [&](GameObject* object) { drawLevelHitboxes(m_fields->drawNode, this, object); });
+
+        if (hitboxTrail)
         {
-            playerNode->clear();
-            for (int i = 0; i < hitboxTrailArr.size(); i++)
+            for (auto &hitbox : hitboxTrailArr)
             {
-                drawPlayerHitboxOtherOne(playerNode, this, hitboxTrailArr[i].corners, hitboxTrailArr[i].rect, hitboxTrailArr[i].radius, hitboxTrailArr[i].pos);
+                drawPlayerHitboxOtherOne(m_fields->playerDrawNode, this, hitbox.corners, hitbox.rect, hitbox.radius, hitbox.pos, hitbox.mini);
             }
         }
-        else
+
+        drawPlayerHitbox(m_fields->playerDrawNode, this, m_player1);
+        if (m_gameState.m_isDualMode) { drawPlayerHitbox(m_fields->playerDrawNode, this, m_player2); }
+    }
+
+    void resetLevel() 
+    {
+        PlayLayer::resetLevel();
+        hitboxTrailArr.clear();
+    }
+};
+
+
+class $modify(HitboxLevelEditorLayer, LevelEditorLayer)
+{
+    struct Fields
+    {
+        CCDrawNode* drawNode = nullptr;
+        CCDrawNode* playerDrawNode = nullptr;
+    };
+
+    void updateEditor(float dt) 
+    {
+        LevelEditorLayer::updateEditor(dt);
+        if ((!showHitboxes || replayStatus == 2) && (m_fields->drawNode || m_fields->playerDrawNode)) 
         {
-            hitboxTrailArr.clear();
-            playerNode->clear();
-            drawPlayerHitbox(playerNode, this, m_player1);
-            if (m_gameState.m_isDualMode) { drawPlayerHitbox(playerNode, this, m_player2); }
+            m_fields->drawNode->clear();
+            m_fields->playerDrawNode->clear();
+            return;
+        }
+
+        if (!m_fields->drawNode)
+        {
+            m_fields->drawNode = CCDrawNode::create();
+            addChild(m_fields->drawNode, m_objectLayer->getZOrder() + 1);
+        }
+
+        if (!m_fields->playerDrawNode)
+        {
+            m_fields->playerDrawNode = CCDrawNode::create();
+            addChild(m_fields->playerDrawNode, m_objectLayer->getZOrder() + 1);
+        }
+
+        m_fields->drawNode->clear();
+        m_fields->playerDrawNode->clear();
+
+        syncToObjectLayer(m_fields->drawNode, this);
+        syncToObjectLayer(m_fields->playerDrawNode, this);
+
+        iterateObjects(this, [&](GameObject* object) { drawLevelHitboxes(m_fields->drawNode, this, object); });
+
+        if (hitboxTrail)
+        {
+            for (auto &hitbox : hitboxTrailArr)
+            {
+                drawPlayerHitboxOtherOne(m_fields->playerDrawNode, this, hitbox.corners, hitbox.rect, hitbox.radius, hitbox.pos, hitbox.mini);
+            }
+        }
+        
+        if (playtesting)
+        {
+            drawPlayerHitbox(m_fields->playerDrawNode, this, m_player1);
+            if (m_gameState.m_isDualMode) { drawPlayerHitbox(m_fields->playerDrawNode, this, m_player2); }
         }
     }
 
-    void resetLevel() {
-        PlayLayer::resetLevel();
-        hitboxTrailArr.clear();
-        if (m_fields->drawNode) { m_fields->drawNode->clear(); }
-        if (m_fields->playerDrawNode) { m_fields->playerDrawNode->clear(); }
+    void onStopPlaytest() 
+    {
+        LevelEditorLayer::onStopPlaytest();
+        playtesting = false;
     }
 
+    void onPlaytest() 
+    {
+        LevelEditorLayer::onPlaytest();
+        hitboxTrailArr.clear();
+        playtesting = true;
+    }
 };

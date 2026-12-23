@@ -1,5 +1,7 @@
 #pragma once
-#ifndef GEODE_IS_ANDROID
+#include <Geode/Geode.hpp>
+
+#ifdef GEODE_IS_WINDOWS
 #include <safetyhook.hpp>
 #include <safetyhook/easy.hpp>
 

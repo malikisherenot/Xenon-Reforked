@@ -37,7 +37,7 @@ void calculateSteps(float dt, float targetDt)
     estimatedStepCount = steps;
 }
 
-#ifndef GEODE_IS_ANDROID
+#ifdef GEODE_IS_WINDOWS
 void physDtMidhook(SafetyHookContext &ctx)
 {
     auto pl = GJBaseGameLayer::get();
@@ -53,7 +53,7 @@ void physStepCountMidhook(SafetyHookContext &ctx)
 {
     if (replayStatus == 2) { return; }
         
-    ctx.rdx = 2 - estimatedStepCount;
+    ctx.r13 = 2 - estimatedStepCount;
 }
 
 void restorePhysDtHook(SafetyHookContext &ctx)
@@ -95,8 +95,8 @@ class $modify(TPSBypassGameLayer, GJBaseGameLayer)
 
 $execute
 {
-    util::midhook(geode::base::get() + 0x237A7C, "physDt", physDtMidhook);
-    util::midhook(geode::base::get() + 0x237DCE, "physStepCount", physStepCountMidhook);
-    util::midhook(geode::base::get() + 0x238F6E, "restorePhysDt", restorePhysDtHook);
+    util::midhook(geode::base::get() + 0x340900, "physDt", physDtMidhook);
+    util::midhook(geode::base::get() + 0x340B18, "physStepCount", physStepCountMidhook);
+    util::midhook(geode::base::get() + 0x341BC7, "restorePhysDt", restorePhysDtHook);
 }
 #endif

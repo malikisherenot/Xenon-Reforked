@@ -2,6 +2,8 @@
 #include "layout.hpp"
 #include "themes/themes.hpp"
 
+#include <asp/fs/std.hpp>
+
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 using namespace geode::prelude;
@@ -28,7 +30,7 @@ namespace gui
 #endif
 
 		auto fontPath = Mod::get()->getResourcesDir() / "DroidSans.ttf";
-		if (std::filesystem::exists(fontPath))
+		if (std::filesystem::exists(fontPath.toStdPath().unwrap()))
 		{
 			ImFontConfig cfg;
 			cfg.GlyphExtraAdvanceX = 2.0f;
@@ -56,11 +58,10 @@ namespace gui
 	void toggleGui() { ImGuiCocos::get().toggle(); }
 }
 
-#ifdef GEODE_IS_DESKTOP
-$on_game(Loaded) {
+$on_game(Loaded) 
+{
     listenForKeybindSettingPresses("open-menu", [](Keybind const& keybind, bool down, bool repeat, double timestamp) 
 	{
         if (down && !repeat) { gui::toggleGui(); }
     });
 }
-#endif
