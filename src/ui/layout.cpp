@@ -2,6 +2,7 @@
 #include "themes/themes.hpp"
 #include "gui.hpp"
 #include "mobile.hpp"
+#include "../bot/tpsAndroid.hpp"
 
 using namespace geode::prelude;
 
@@ -102,15 +103,29 @@ namespace layout
 
                 ImGui::Separator();
 
-#ifndef GEODE_IS_WINDOWS
+#if defined(GEODE_IS_WINDOWS)
+                ImGui::DragInt("TPS", &tps, 1.0f, 1, 1000000); ImGui::SameLine();
+                gui::HelpMarker("Bypasses the 240 tickrate limit.");
+#elif defined(GEODE_IS_ANDROID64)
+                if (!tpsPatchReady) { tps = 240; }
+                ImGui::BeginDisabled(!tpsPatchReady);
+                if (ImGui::BeginCombo("TPS", fmt::format("{}", tps).c_str()))
+                {
+                    for (auto const& preset : tpsPresets)
+                    {
+                        if (ImGui::Selectable(fmt::format("{}", preset.tps).c_str(), preset.tps == tps)) { tps = preset.tps; }
+                    }
+                    ImGui::EndCombo();
+                } ImGui::SameLine();
+                ImGui::EndDisabled();
+                gui::HelpMarker("Bypasses the 240 tickrate limit.\nOnly these values work on Android.");
+                if (!findTpsPreset(tps)) { ImGui::TextWrapped("%d TPS is not supported on Android. The game runs at 240.", tps); }
+#else
                 tps = 240;
                 ImGui::BeginDisabled();
                 ImGui::DragInt("TPS", &tps, 1.0f, 1, 1000000); ImGui::SameLine();
                 ImGui::EndDisabled();
-                gui::HelpMarker("TPS bypass is only available on Windows.\nTPS is locked to 240.");
-#else
-                ImGui::DragInt("TPS", &tps, 1.0f, 1, 1000000); ImGui::SameLine();
-                gui::HelpMarker("Bypasses the 240 tickrate limit.");
+                gui::HelpMarker("TPS bypass is not available on this platform.\nTPS is locked to 240.");
 #endif
 
                 ImGui::DragFloat("Speedhack", &speedhack, 0.01f, 0.01f, 10.0f, "%.2fx");
