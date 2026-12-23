@@ -1,6 +1,6 @@
-# Contributing to Xenon
+# Contributing to Xenon Reforked
 
-Everyone is welcome to contribute to Xenon and every contribution is appreciated, although there are some rules to keep in mind.
+Everyone is welcome to contribute to Xenon Reforked and every contribution is appreciated, although there are some rules to keep in mind.
 
 ## Rules
 
@@ -8,7 +8,7 @@ Everyone is welcome to contribute to Xenon and every contribution is appreciated
 - Please attempt to write relatively good and minimal code. Xenon is meant to be lightweight, not bloated.
 - Taking inspiration from other open source projects is allowed. Copying it line for line isn't.
 - Throughly test whatever feature you added or whatever bug you fixed.
-- Add comments to code which is not as straightforward.
+- Do not add comments at all (on purpose)
 - Do not make changes without an explanation unless it's obvious.
 
 ## Formatting
@@ -17,13 +17,6 @@ Keeping the code clean and consistent is important. That is why i ask you to fol
 
 ```cpp
 
-// Single line comments
-
-/*
-Multi
-line
-comments
-*/
 
 // CORRECT
 int add(int a, int b)
